@@ -62,6 +62,8 @@ This repository is structured to separate design files, constraints, and build a
 │   └── cd.yml          # Continuous Deployment (GitHub Releases)
 ├── docs/               # In-depth project documentation
 ├── rtl/                # Verilog (.v), VHDL (.vhd), or SystemVerilog (.sv) source files
+│   ├── top.*           # Top-level module
+│   └── util/           # Reusable modules, one folder for each (util/debounce/)
 ├── sim/                # Testbenches and simulation-related files
 ├── syn/
 │   └── constraints/    # Physical Constraint Files (.cst) for pin mapping
@@ -71,7 +73,7 @@ This repository is structured to separate design files, constraints, and build a
 ```
 
 - **`build/`**: Automatically created to store all output files from the build process (ignored by Git).
-- **`rtl/`**: Primary HDL source files.
+- **`rtl/`**: Primary HDL source files. Each module has its own folder with one file for each language. The `Makefile` finds the files in all subfolders.
 - **`sim/`**: Dedicated folder for testbench files.
 
 ---
