@@ -106,6 +106,10 @@ To completely validate your code without installing tools on your host OS:
 # Run linting in the container
 make docker-lint HDL=Verilog
 
+# Check the format, or format the files, in the container
+make docker-check-format HDL=Verilog
+make docker-format HDL=Verilog
+
 # Run full synthesis and packing in the container
 make docker-all HDL=Verilog
 ```
@@ -121,6 +125,8 @@ The `Makefile` orchestrates the toolchain. By default, it targets the **Tang Nan
 | :--- | :--- |
 | `make all` | **Default.** Runs synthesis, P&R, and generates the final bitstream (`.fs`). |
 | `make lint` | Runs static analysis (`Verible` for Verilog/SV, `GHDL` for VHDL). |
+| `make format` | Formats the Verilog/SV files in place (`Verible`). VHDL is not supported. |
+| `make check-format` | Checks the format only. The CI runs it. |
 | `make flash` | Programs the bitstream to the **Flash** memory (non-volatile). |
 | `make flash-sram` | Programs the bitstream to **SRAM** (volatile, faster testing). |
 | `make detect` | Verifies if the FPGA is correctly connected. |
@@ -143,6 +149,7 @@ The automation is powered by **GitHub Actions**. It ensures every change is synt
 ### 1. Continuous Integration (`ci.yml`)
 - **Trigger:** Runs on `push` or `pull_request` to `main`/`develop`, and on tag pushes.
 - **Build Image:** Builds the `atelier` Docker environment and caches it in GHCR.
+- **Format:** Executes `make check-format` inside the container.
 - **Linting:** Executes `make lint` inside the container for static analysis.
 - **Compilation:** Executes `make all` to generate the `.fs` bitstream.
 - **Artifact:** Uploads the generated `build/` folder as a GitHub artifact (`bitstream-<HDL>-<DATE>-<ID>-<VERSION>`).

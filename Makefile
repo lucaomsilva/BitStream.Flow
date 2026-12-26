@@ -70,6 +70,28 @@ else
 endif
 	@echo -e "$(GREEN)>> Linting complete.$(NC)"
 
+.PHONY: format
+format: ## Format the Verilog/SystemVerilog source files in place
+ifeq ($(HDL),VHDL)
+	@echo -e "$(YELLOW)>> Formatting is not supported for VHDL.$(NC)"
+else
+	@echo -e "$(BLUE)>> Formatting $(HDL) source files...$(NC)"
+	verible-verilog-format --inplace $(SRCS) || (echo -e "$(RED)Error: Verilog/SV formatting failed$(NC)"; exit 1)
+	@echo -e "$(GREEN)>> Formatting complete.$(NC)"
+endif
+
+.PHONY: check-format
+check-format: ## Check the format of the Verilog/SystemVerilog source files
+ifeq ($(HDL),VHDL)
+	@echo -e "$(YELLOW)>> The format check is not supported for VHDL.$(NC)"
+else
+	@echo -e "$(BLUE)>> Checking the format of $(HDL) source files...$(NC)"
+	@failed=0; for f in $(SRCS); do \
+		verible-verilog-format --verify $$f > /dev/null || { echo -e "$(RED)Error: $$f is not formatted. Run 'make format' or 'make docker-format'$(NC)"; failed=1; }; \
+	done; exit $$failed
+	@echo -e "$(GREEN)>> Format check passed.$(NC)"
+endif
+
 # Default target: builds everything
 .PHONY: all
 all: $(FS_FILE) ## Build the bitstream (default)
@@ -158,6 +180,16 @@ docker-shell: ## Start an interactive shell inside the Docker container
 docker-lint: ## Run 'make lint' inside the Docker container
 	@echo -e "$(BLUE)>> Running lint in container...$(NC)"
 	sudo docker run --rm --user $(HOST_UID):$(HOST_GID) -v $$(pwd):/home/painter/canvas:z -w /home/painter/canvas bitstream-flow:$(DOCKER_TAG) make lint HDL=$(HDL)
+
+.PHONY: docker-format
+docker-format: ## Run 'make format' inside the Docker container
+	@echo -e "$(BLUE)>> Running format in container...$(NC)"
+	sudo docker run --rm --user $(HOST_UID):$(HOST_GID) -v $$(pwd):/home/painter/canvas:z -w /home/painter/canvas bitstream-flow:$(DOCKER_TAG) make format HDL=$(HDL)
+
+.PHONY: docker-check-format
+docker-check-format: ## Run 'make check-format' inside the Docker container
+	@echo -e "$(BLUE)>> Running check-format in container...$(NC)"
+	sudo docker run --rm --user $(HOST_UID):$(HOST_GID) -v $$(pwd):/home/painter/canvas:z -w /home/painter/canvas bitstream-flow:$(DOCKER_TAG) make check-format HDL=$(HDL)
 
 .PHONY: docker-all
 docker-all: ## Run 'make all' inside the Docker container
