@@ -1,10 +1,181 @@
+// Physical constraints of the Sipeed Tang Nano 9K (GW1NR-LV9QN88PC6/I5).
+// Sources: schematic Tang_Nano_9k_3672 and Gowin UG803 (package QN88P).
+//
+// The active lines are the ports of the example design. To use another device of
+// the board, remove the comment of its lines and use the same port names in top.
+//
+// Bank 3 (pins 3, 4, 10-16, 79-88) is 1.8 V: use LVCMOS18, never drive 3.3 V.
+// Banks 1 and 2 (the other pins) are 3.3 V: use LVCMOS33.
+// One pin can have only one use: see the "shared" notes.
+
+// --- System clock: 27 MHz crystal ---
 IO_LOC "clk" 52;
 IO_PORT "clk" PULL_MODE=UP;
+
+// --- LEDs: active low, bank 3 (1.8 V) ---
 IO_LOC "led[0]" 10;
 IO_LOC "led[1]" 11;
 IO_LOC "led[2]" 13;
 IO_LOC "led[3]" 14;
 IO_LOC "led[4]" 15;
 IO_LOC "led[5]" 16;
+
+// --- Buttons: active low, 10k pull-up on the board, bank 3 (1.8 V) ---
 IO_LOC "btn_in" 3;
 IO_PORT "btn_in" PULL_MODE=UP;
+// IO_LOC "btn2_in" 4;
+// IO_PORT "btn2_in" IO_TYPE=LVCMOS18 PULL_MODE=UP;
+
+// --- UART: USB-C bridge (BL702) ---
+// uart_tx: from the FPGA to the PC. uart_rx: from the PC to the FPGA.
+// IO_LOC "uart_tx" 17;
+// IO_PORT "uart_tx" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "uart_rx" 18;
+// IO_PORT "uart_rx" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+// --- SPI flash: 32 Mbit ---
+// Configuration pins: add --mspi_as_gpio to gowin_pack to use them in the design.
+// IO_LOC "flash_cs_n" 60;
+// IO_PORT "flash_cs_n" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "flash_sclk" 59;
+// IO_PORT "flash_sclk" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "flash_mosi" 61;
+// IO_PORT "flash_mosi" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "flash_miso" 62;
+// IO_PORT "flash_miso" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+// --- MicroSD card in SPI mode ---
+// Shared with the header J5.
+// IO_LOC "sd_cs_n" 38;
+// IO_PORT "sd_cs_n" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "sd_sclk" 36;
+// IO_PORT "sd_sclk" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "sd_mosi" 37;
+// IO_PORT "sd_mosi" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "sd_miso" 39;
+// IO_PORT "sd_miso" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+// --- HDMI: TMDS pairs ---
+// Shared with the RGB LCD and the headers.
+// IO_LOC "tmds_clk_p" 69;
+// IO_PORT "tmds_clk_p" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+// IO_LOC "tmds_clk_n" 68;
+// IO_PORT "tmds_clk_n" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+// IO_LOC "tmds_d_p[0]" 71;
+// IO_PORT "tmds_d_p[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+// IO_LOC "tmds_d_n[0]" 70;
+// IO_PORT "tmds_d_n[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+// IO_LOC "tmds_d_p[1]" 73;
+// IO_PORT "tmds_d_p[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+// IO_LOC "tmds_d_n[1]" 72;
+// IO_PORT "tmds_d_n[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+// IO_LOC "tmds_d_p[2]" 75;
+// IO_PORT "tmds_d_p[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+// IO_LOC "tmds_d_n[2]" 74;
+// IO_PORT "tmds_d_n[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+
+// --- SPI LCD: 1.14 inch connector (P2) ---
+// Shared with the header J6, except lcd_spi_rst_n.
+// IO_LOC "lcd_spi_rst_n" 47;
+// IO_PORT "lcd_spi_rst_n" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_spi_cs_n" 48;
+// IO_PORT "lcd_spi_cs_n" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_spi_rs" 49;
+// IO_PORT "lcd_spi_rs" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_spi_sclk" 76;
+// IO_PORT "lcd_spi_sclk" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_spi_mosi" 77;
+// IO_PORT "lcd_spi_mosi" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+
+// --- RGB LCD: 40-pin connector (J4), RGB565 ---
+// Shared with HDMI and the headers.
+// Pins 53 to 57 are configuration pins: add --sspi_as_gpio to gowin_pack to use them.
+// IO_LOC "lcd_clk" 35;
+// IO_PORT "lcd_clk" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_hsync" 40;
+// IO_PORT "lcd_hsync" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_vsync" 34;
+// IO_PORT "lcd_vsync" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_de" 33;
+// IO_PORT "lcd_de" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_r[0]" 75;
+// IO_PORT "lcd_r[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_r[1]" 74;
+// IO_PORT "lcd_r[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_r[2]" 73;
+// IO_PORT "lcd_r[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_r[3]" 72;
+// IO_PORT "lcd_r[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_r[4]" 71;
+// IO_PORT "lcd_r[4]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_g[0]" 70;
+// IO_PORT "lcd_g[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_g[1]" 69;
+// IO_PORT "lcd_g[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_g[2]" 68;
+// IO_PORT "lcd_g[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_g[3]" 57;
+// IO_PORT "lcd_g[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_g[4]" 56;
+// IO_PORT "lcd_g[4]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_g[5]" 55;
+// IO_PORT "lcd_g[5]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_b[0]" 54;
+// IO_PORT "lcd_b[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_b[1]" 53;
+// IO_PORT "lcd_b[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_b[2]" 51;
+// IO_PORT "lcd_b[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_b[3]" 42;
+// IO_PORT "lcd_b[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// IO_LOC "lcd_b[4]" 41;
+// IO_PORT "lcd_b[4]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+// Backlight PWM: works only with the resistor R24, which is not mounted. Bank 3 (1.8 V).
+// IO_LOC "lcd_bl_pwm" 86;
+// IO_PORT "lcd_bl_pwm" IO_TYPE=LVCMOS18 PULL_MODE=UP DRIVE=8;
+// Touch pins of the connector: XR, YD, XL, YU.
+// IO_LOC "lcd_touch_xr" 32;
+// IO_PORT "lcd_touch_xr" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+// IO_LOC "lcd_touch_yd" 31;
+// IO_PORT "lcd_touch_yd" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+// IO_LOC "lcd_touch_xl" 63;
+// IO_PORT "lcd_touch_xl" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+// IO_LOC "lcd_touch_yu" 50;
+// IO_PORT "lcd_touch_yu" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+// --- Header pins with no other device ---
+// J5 pins 5 to 10.
+// IO_LOC "gpio[0]" 25;
+// IO_PORT "gpio[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+// IO_LOC "gpio[1]" 26;
+// IO_PORT "gpio[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+// IO_LOC "gpio[2]" 27;
+// IO_PORT "gpio[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+// IO_LOC "gpio[3]" 28;
+// IO_PORT "gpio[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+// IO_LOC "gpio[4]" 29;
+// IO_PORT "gpio[4]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+// IO_LOC "gpio[5]" 30;
+// IO_PORT "gpio[5]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+// J6 pins 3 to 9, bank 3 (1.8 V only).
+// IO_LOC "gpio_1v8[0]" 85;
+// IO_PORT "gpio_1v8[0]" IO_TYPE=LVCMOS18 PULL_MODE=UP;
+// IO_LOC "gpio_1v8[1]" 84;
+// IO_PORT "gpio_1v8[1]" IO_TYPE=LVCMOS18 PULL_MODE=UP;
+// IO_LOC "gpio_1v8[2]" 83;
+// IO_PORT "gpio_1v8[2]" IO_TYPE=LVCMOS18 PULL_MODE=UP;
+// IO_LOC "gpio_1v8[3]" 82;
+// IO_PORT "gpio_1v8[3]" IO_TYPE=LVCMOS18 PULL_MODE=UP;
+// IO_LOC "gpio_1v8[4]" 81;
+// IO_PORT "gpio_1v8[4]" IO_TYPE=LVCMOS18 PULL_MODE=UP;
+// IO_LOC "gpio_1v8[5]" 80;
+// IO_PORT "gpio_1v8[5]" IO_TYPE=LVCMOS18 PULL_MODE=UP;
+// IO_LOC "gpio_1v8[6]" 79;
+// IO_PORT "gpio_1v8[6]" IO_TYPE=LVCMOS18 PULL_MODE=UP;
+
+// Header map, from pin 1 to pin 24 (FPGA pin numbers):
+// J5: 38 37 36 39 25 26 27 28 29 30 33 34 40 35 41 42 51 53 54 55 56 57 68 69
+// J6: 63 86 85 84 83 82 81 80 79 77 76 75 74 73 72 71 70 5V 48 49 31 32 GND 3V3
+//
+// Do not use: 5 to 8 (JTAG), 9 (RECONFIG_N), 87 and 88 (boot mode).
+// Pins 19 and 20 have no connection on the board.
