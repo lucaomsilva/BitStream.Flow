@@ -1,6 +1,6 @@
 # === Project Configuration ===
 SHELL      := /bin/bash
-DOCKER_TAG ?= v1.1
+DOCKER_TAG ?= v1.2
 HOST_UID   := $(shell id -u)
 HOST_GID   := $(shell id -g)
 
@@ -9,6 +9,7 @@ PROJ            = top
 TOP             = top
 BUILD_DIR       = build
 SRC_DIR         = rtl
+SIM_DIR         = sim
 CONSTRAINTS_DIR = syn/constraints
 HDL            ?= Verilog
 
@@ -24,6 +25,13 @@ else ifeq ($(HDL),SystemVerilog)
 SRCS        = $(shell find $(SRC_DIR) -name '*.sv' | sort)
 else
 SRCS        = $(shell find $(SRC_DIR) -name '*.v' | sort)
+endif
+
+# Testbenches: sim/<module>_tb.sv for Verilog and SystemVerilog, sim/<module>_tb.vhd for VHDL
+ifeq ($(HDL),VHDL)
+TESTBENCHES = $(sort $(wildcard $(SIM_DIR)/*_tb.vhd))
+else
+TESTBENCHES = $(sort $(wildcard $(SIM_DIR)/*_tb.sv))
 endif
 
 # === Board Configuration (Tang Nano 9K) ===
@@ -91,6 +99,24 @@ else
 	done; exit $$failed
 	@echo -e "$(GREEN)>> Format check passed.$(NC)"
 endif
+
+.PHONY: sim
+sim: ## Run the self-checking testbenches (Icarus Verilog, or GHDL for VHDL)
+	@echo -e "$(BLUE)>> Simulating $(HDL) testbenches...$(NC)"
+	@mkdir -p $(BUILD_DIR)/sim/$(HDL)
+	@test -n "$(TESTBENCHES)" || { echo -e "$(RED)Error: no testbench in $(SIM_DIR)/$(NC)"; exit 1; }
+ifeq ($(HDL),VHDL)
+	ghdl -a --std=08 --workdir=$(BUILD_DIR)/sim/$(HDL) $(SRCS) $(TESTBENCHES) || { echo -e "$(RED)Error: VHDL analysis failed$(NC)"; exit 1; }
+	@failed=0; for tb in $(basename $(notdir $(TESTBENCHES))); do \
+		ghdl -r --std=08 --workdir=$(BUILD_DIR)/sim/$(HDL) $$tb || { echo -e "$(RED)Error: $$tb failed$(NC)"; failed=1; }; \
+	done; exit $$failed
+else
+	@failed=0; for tb in $(basename $(notdir $(TESTBENCHES))); do \
+		out=$(BUILD_DIR)/sim/$(HDL)/$$tb.vvp; \
+		{ iverilog -g2012 -s $$tb -o $$out $(SRCS) $(SIM_DIR)/$$tb.sv && vvp -N $$out; } || { echo -e "$(RED)Error: $$tb failed$(NC)"; failed=1; }; \
+	done; exit $$failed
+endif
+	@echo -e "$(GREEN)>> Simulation passed.$(NC)"
 
 # Default target: builds everything
 .PHONY: all
@@ -190,6 +216,11 @@ docker-format: ## Run 'make format' inside the Docker container
 docker-check-format: ## Run 'make check-format' inside the Docker container
 	@echo -e "$(BLUE)>> Running check-format in container...$(NC)"
 	sudo docker run --rm --user $(HOST_UID):$(HOST_GID) -v $$(pwd):/home/painter/canvas:z -w /home/painter/canvas bitstream-flow:$(DOCKER_TAG) make check-format HDL=$(HDL)
+
+.PHONY: docker-sim
+docker-sim: ## Run 'make sim' inside the Docker container
+	@echo -e "$(BLUE)>> Running simulation in container...$(NC)"
+	sudo docker run --rm --user $(HOST_UID):$(HOST_GID) -v $$(pwd):/home/painter/canvas:z -w /home/painter/canvas bitstream-flow:$(DOCKER_TAG) make sim HDL=$(HDL)
 
 .PHONY: docker-all
 docker-all: ## Run 'make all' inside the Docker container

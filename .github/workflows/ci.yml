@@ -13,7 +13,8 @@ env:
   # Change this variable to compile a different HDL (Verilog, VHDL, or SystemVerilog)
   HDL: Verilog
   # Set the Docker image tag version to use
-  IMAGE_TAG: v1.1
+  # Other repositories use the published tags: change the tag when ci/Dockerfile changes
+  IMAGE_TAG: v1.2
 
 permissions: {}
 
@@ -81,6 +82,10 @@ jobs:
       - name: Lint Source Files
         run: |
           docker exec easel-${{ env.BITSTREAM_VERSION }} make lint HDL=${{ env.HDL }}
+
+      - name: Simulate
+        run: |
+          docker exec easel-${{ env.BITSTREAM_VERSION }} make sim HDL=${{ env.HDL }}
 
       - name: Compile HDL to Bitstream
         run: |

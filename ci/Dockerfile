@@ -138,6 +138,7 @@ RUN apt-get update && apt-get install -y \
     tcl=8.6.14build1 \
     make=4.3-4.1build2 \
     gnat=13.2ubuntu2 \
+    iverilog=12.0-2build2 \
     && rm -rf /var/lib/apt/lists/*
 
 # Re-install Apycula in runtime stage

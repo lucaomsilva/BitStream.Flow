@@ -42,7 +42,7 @@ It abstracts the complexity of open-source toolchains (Yosys, NextPNR, OpenFPGAL
 The hardware lifecycle in this project follows a rigorous 7-stage sequence, ensuring logical correctness before physical synthesis:
 
 1. **Linting & Formatting:** Validates syntax and coding standards using `Verible` (Verilog/SV) or `GHDL` (VHDL).
-2. **Functional Validation & Simulation:** *(Not Yet Implemented)* Executes testbenches (in `sim/`) to guarantee circuit logic under different input vectors.
+2. **Functional Validation & Simulation:** Executes the self-checking testbenches of `sim/` with `Icarus Verilog` (Verilog/SV) or `GHDL` (VHDL).
 3. **Formal Verification (Optional):** *(Not Yet Implemented)* Uses mathematical solvers (SAT/SMT) to prove properties exhaustively.
 4. **Logical Synthesis:** Translates high-level RTL into a netlist using `Yosys`.
 5. **Place & Route (P&R):** Physically allocates the netlist elements inside the FPGA applying constraints (`.cst`) using `nextpnr-himbaechel`.
@@ -74,7 +74,7 @@ This repository is structured to separate design files, constraints, and build a
 
 - **`build/`**: Automatically created to store all output files from the build process (ignored by Git).
 - **`rtl/`**: Primary HDL source files. Each module has its own folder with one file for each language. The `Makefile` finds the files in all subfolders.
-- **`sim/`**: Dedicated folder for testbench files.
+- **`sim/`**: Self-checking testbenches: `<module>_tb.sv` for the Verilog and SystemVerilog modules, `<module>_tb.vhd` for VHDL.
 
 ---
 
@@ -112,6 +112,9 @@ make docker-lint HDL=Verilog
 make docker-check-format HDL=Verilog
 make docker-format HDL=Verilog
 
+# Run the testbenches in the container
+make docker-sim HDL=Verilog
+
 # Run full synthesis and packing in the container
 make docker-all HDL=Verilog
 ```
@@ -129,6 +132,7 @@ The `Makefile` orchestrates the toolchain. By default, it targets the **Tang Nan
 | `make lint` | Runs static analysis (`Verible` for Verilog/SV, `GHDL` for VHDL). |
 | `make format` | Formats the Verilog/SV files in place (`Verible`). VHDL is not supported. |
 | `make check-format` | Checks the format only. The CI runs it. |
+| `make sim` | Runs the testbenches of `sim/`. A failed check gives an error. |
 | `make flash` | Programs the bitstream to the **Flash** memory (non-volatile). |
 | `make flash-sram` | Programs the bitstream to **SRAM** (volatile, faster testing). |
 | `make detect` | Verifies if the FPGA is correctly connected. |
@@ -153,6 +157,7 @@ The automation is powered by **GitHub Actions**. It ensures every change is synt
 - **Build Image:** Builds the `atelier` Docker environment and caches it in GHCR.
 - **Format:** Executes `make check-format` inside the container.
 - **Linting:** Executes `make lint` inside the container for static analysis.
+- **Simulation:** Executes `make sim` inside the container.
 - **Compilation:** Executes `make all` to generate the `.fs` bitstream.
 - **Artifact:** Uploads the generated `build/` folder as a GitHub artifact (`bitstream-<HDL>-<DATE>-<ID>-<VERSION>`).
 
