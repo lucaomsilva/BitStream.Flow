@@ -125,6 +125,7 @@ The `Makefile` orchestrates the toolchain. By default, it targets the **Tang Nan
 | `make flash-sram` | Programs the bitstream to **SRAM** (volatile, faster testing). |
 | `make detect` | Verifies if the FPGA is correctly connected. |
 | `make install-tools`| Compiles `openFPGALoader` from source on Fedora/Ubuntu and sets udev rules. |
+| `make install-udev`| Installs only the udev rule: JTAG and serial port of the board without `sudo`. |
 | `make clean` | Removes the `build/` directory and all generated artifacts. |
 
 ### HDL Selection

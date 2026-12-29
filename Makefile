@@ -126,6 +126,17 @@ detect: ## Detect connected board with openFPGALoader
 	@echo -e "$(BLUE)>> Detecting board with openFPGALoader...$(NC)"
 	$(LOADER) --detect || (echo -e "$(RED)Error: Board not detected$(NC)"; exit 1)
 
+# Install only the udev rule on the host.
+# The old 99 rule runs after the 70 rule and opens the serial port to every user, so it is removed.
+.PHONY: install-udev
+install-udev: ## Install the udev rule for board access without sudo
+	@echo -e "$(BLUE)>> Installing the udev rule...$(NC)"
+	(sudo cp dev-rules/70-openfpgaloader.rules /etc/udev/rules.d/ && \
+	sudo rm -f /etc/udev/rules.d/99-openfpgaloader.rules && \
+	sudo udevadm control --reload-rules && \
+	sudo udevadm trigger) || (echo -e "$(RED)Error installing the udev rule$(NC)"; exit 1)
+	@echo -e "$(GREEN)>> Rule installed. Please replug your FPGA.$(NC)"
+
 # Install necessary tools and udev rules on the host
 .PHONY: install-tools
 install-tools: ## Install necessary tools and udev rules on the host
@@ -137,8 +148,7 @@ install-tools: ## Install necessary tools and udev rules on the host
 	cmake .. && \
 	make -j$$(nproc) && \
 	sudo make install || (echo -e "$(RED)Error building openFPGALoader$(NC)"; exit 1)
-	sudo cp dev-rules/99-openfpgaloader.rules /etc/udev/rules.d/
-	sudo udevadm control --reload-rules && sudo udevadm trigger
+	$(MAKE) --no-print-directory install-udev
 	@echo -e "$(GREEN)>> Installation complete. Please replug your FPGA.$(NC)"
 	@rm -rf /tmp/openFPGALoader
 
