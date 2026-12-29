@@ -1,6 +1,6 @@
 # === Project Configuration ===
 SHELL      := /bin/bash
-DOCKER_TAG ?= v1.0
+DOCKER_TAG ?= v1.1
 HOST_UID   := $(shell id -u)
 HOST_GID   := $(shell id -g)
 

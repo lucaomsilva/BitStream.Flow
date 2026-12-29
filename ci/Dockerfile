@@ -1,10 +1,32 @@
+# Python packages of the toolchain. Both stages install the same list, with no
+# other dependency (--no-deps).
+ARG PYTHON_PACKAGES="apycula==0.32 fastcrc==0.3.6 msgspec==0.21.1 numpy==2.5.2"
+
 # ==============================================================================
-# Stage 1: "builder" - Compiles the full toolchain from source
+# Stage 0: "base" - Ubuntu and its package archive, both fixed at one date
 # ==============================================================================
-FROM ubuntu:24.04 AS builder
+FROM ubuntu:noble-20260810@sha256:33ceb71981b602c1a7443a53469e4dba065f7503eab3078a2d7a57a2ab987517 AS base
+
+# The live archive removes old versions. The snapshot keeps them.
+ARG UBUNTU_SNAPSHOT=20260819T000000Z
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV TZ=Etc/UTC
+
+# The base image has no certificates. Only this step does not verify the TLS
+# certificate of the server; apt still verifies the signature of the archive.
+RUN sed -i -E "s|^URIs: .*|URIs: https://snapshot.ubuntu.com/ubuntu/${UBUNTU_SNAPSHOT}/|" \
+        /etc/apt/sources.list.d/ubuntu.sources && \
+    apt-get -o Acquire::https::Verify-Peer=false update && \
+    apt-get -o Acquire::https::Verify-Peer=false install -y --no-install-recommends ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+# ==============================================================================
+# Stage 1: "builder" - Compiles the full toolchain from source
+# ==============================================================================
+FROM base AS builder
+
+ARG PYTHON_PACKAGES
 
 RUN apt-get update && apt-get install -y \
     build-essential \
@@ -42,43 +64,55 @@ RUN apt-get update && apt-get install -y \
 WORKDIR /build
 
 # Install Apycula v0.32 (Required by NextPNR for gowin_bba)
-RUN pip3 install --break-system-packages apycula==0.32
+# An apt package brings an older numpy, which pip cannot remove. With
+# --ignore-installed, pip puts the fixed version in /usr/local, which has priority.
+RUN pip3 install --break-system-packages --no-deps --ignore-installed ${PYTHON_PACKAGES}
 
 # Install Verible for Verilog/SystemVerilog Linting (Static Binary)
 RUN wget https://github.com/chipsalliance/verible/releases/download/v0.0-4148-g1ea007ec/verible-v0.0-4148-g1ea007ec-linux-static-x86_64.tar.gz && \
+    echo "5198d7980e5c8e039ad371fd963dfec375aacac1ea80cfa530804b945132ab10  verible-v0.0-4148-g1ea007ec-linux-static-x86_64.tar.gz" | sha256sum -c - && \
     tar -xvf verible-*.tar.gz && \
     cp -r verible-*/bin/* /usr/local/bin/ && \
     rm -rf verible-*
 
 ENV PATH="/root/.local/bin:/usr/local/bin:${PATH}"
 
+# Each source below has a fixed commit. For a tag, the build stops if the tag
+# points to a different commit.
+
 # Compile Yosys (static version v0.68)
 RUN git clone --branch v0.68 https://github.com/YosysHQ/yosys.git && \
     cd yosys && \
+    test "$(git rev-parse HEAD)" = 38e001a6ff74ca434bf4cc02c053f53619160ab0 && \
     git submodule update --init && \
     cmake -B build . && \
     cmake --build build -j$(nproc) && \
     cmake --install build
 
-# Compile GHDL (static version v4.1.0)
+# Compile GHDL (static commit, 7.0.0-dev). The plugin for GHDL v6.1.0 does not
+# compile with Yosys v0.68: change GHDL, the plugin and Yosys together.
 RUN git clone https://github.com/ghdl/ghdl.git && \
     cd ghdl && \
+    git checkout b6446f0f08246dd50b64d6ba12ffd0a4a5d6de3f && \
     ./configure --prefix=/usr/local --enable-synth --enable-libghdl && \
     make -j$(nproc) && \
     make install
 
-# Compile ghdl-yosys-plugin
+# Compile ghdl-yosys-plugin (static commit)
 RUN git clone https://github.com/ghdl/ghdl-yosys-plugin.git && \
     cd ghdl-yosys-plugin && \
-    git checkout master && \
+    git checkout a45a8fbf19827cd9c4780b00cec9781ef9961293 && \
     make GHDL=ghdl YOSYS_CONFIG=yosys-config -j$(nproc) && \
     make install
 
 # Compile nextpnr-himbaechel (static version nextpnr-0.10)
+# PYTHONHASHSEED: without it, each build writes the chip database in another order.
 RUN git clone --branch nextpnr-0.10 https://github.com/YosysHQ/nextpnr.git && \
     cd nextpnr && \
+    test "$(git rev-parse HEAD)" = 84856bd6696e91e11a0974141a09458fb33f42b8 && \
     mkdir build && \
     cd build && \
+    export PYTHONHASHSEED=0 && \
     cmake .. -DARCH="himbaechel" \
              -DHIMBAECHEL_UARCH="gowin" \
              -DGOWIN_BBA_EXECUTABLE=$(which gowin_bba) && \
@@ -88,10 +122,9 @@ RUN git clone --branch nextpnr-0.10 https://github.com/YosysHQ/nextpnr.git && \
 # ==============================================================================
 # Stage 2: "runtime" - Lean image with only runtime dependencies
 # ==============================================================================
-FROM ubuntu:24.04 AS runtime
+FROM base AS runtime
 
-ENV DEBIAN_FRONTEND=noninteractive
-ENV TZ=Etc/UTC
+ARG PYTHON_PACKAGES
 
 ENV PATH="/root/.local/bin:${PATH}"
 
@@ -108,7 +141,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Re-install Apycula in runtime stage
-RUN pip3 install --break-system-packages apycula==0.32
+RUN pip3 install --break-system-packages --no-deps ${PYTHON_PACKAGES}
 
 COPY --from=builder /usr/local/bin/yosys* /usr/local/bin/
 COPY --from=builder /usr/local/bin/nextpnr-himbaechel /usr/local/bin/

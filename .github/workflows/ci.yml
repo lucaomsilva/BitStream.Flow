@@ -13,7 +13,7 @@ env:
   # Change this variable to compile a different HDL (Verilog, VHDL, or SystemVerilog)
   HDL: Verilog
   # Set the Docker image tag version to use
-  IMAGE_TAG: v1.0
+  IMAGE_TAG: v1.1
 
 permissions: {}
 
