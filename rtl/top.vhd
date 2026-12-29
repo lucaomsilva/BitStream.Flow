@@ -3,6 +3,9 @@ use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
 
 entity top is
+    generic (
+        WAIT_TIME : integer := 13500000
+    );
     port (
         clk    : in  std_logic;
         btn_in : in  std_logic;
@@ -11,7 +14,6 @@ entity top is
 end top;
 
 architecture rtl of top is
-    constant WAIT_TIME : integer := 13500000;
     signal ledCounter : unsigned(5 downto 0) := (others => '0');
     signal clockCounter : unsigned(23 downto 0) := (others => '0');
     signal debounced_btn : std_logic;
