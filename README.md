@@ -60,7 +60,8 @@ This repository is structured to separate design files, constraints, and build a
 ├── .github/workflows/  # GitHub Actions CI/CD pipelines
 │   ├── ci.yml          # Continuous Integration (Lint & Build)
 │   └── cd.yml          # Continuous Deployment (GitHub Releases)
-├── docs/               # In-depth project documentation
+├── docs/
+│   └── hardware/       # Tang Nano 9K and Gowin documentation (links; see its README.md)
 ├── rtl/                # Verilog (.v), VHDL (.vhd), or SystemVerilog (.sv) source files
 ├── sim/                # Testbenches and simulation-related files
 ├── syn/
@@ -70,6 +71,7 @@ This repository is structured to separate design files, constraints, and build a
 └── Makefile            # The orchestrator for the entire build process
 ```
 
+- **[`docs/hardware/`](docs/hardware/README.md)**: Links to the datasheet, schematic and pinout of the Tang Nano 9K, and to the Gowin manuals.
 - **`build/`**: Automatically created to store all output files from the build process (ignored by Git).
 - **`rtl/`**: Primary HDL source files.
 - **`sim/`**: Dedicated folder for testbench files.
