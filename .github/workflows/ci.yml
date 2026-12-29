@@ -74,6 +74,10 @@ jobs:
           -w /project \
           ghcr.io/${{ env.REPO_LC }}/atelier:${{ env.IMAGE_TAG }} sleep infinity
 
+      - name: Check Source Format
+        run: |
+          docker exec easel-${{ env.BITSTREAM_VERSION }} make check-format HDL=${{ env.HDL }}
+
       - name: Lint Source Files
         run: |
           docker exec easel-${{ env.BITSTREAM_VERSION }} make lint HDL=${{ env.HDL }}
