@@ -75,17 +75,13 @@ jobs:
           -w /project \
           ghcr.io/${{ env.REPO_LC }}/atelier:${{ env.IMAGE_TAG }} sleep infinity
 
-      - name: Check Source Format
+      # The three languages are the test of the image
+      - name: Check Format, Lint, Simulate and Build the 3 Languages
         run: |
-          docker exec easel-${{ env.BITSTREAM_VERSION }} make check-format HDL=${{ env.HDL }}
-
-      - name: Lint Source Files
-        run: |
-          docker exec easel-${{ env.BITSTREAM_VERSION }} make lint HDL=${{ env.HDL }}
-
-      - name: Simulate
-        run: |
-          docker exec easel-${{ env.BITSTREAM_VERSION }} make sim HDL=${{ env.HDL }}
+          for hdl in Verilog SystemVerilog VHDL; do
+            docker exec easel-${{ env.BITSTREAM_VERSION }} \
+            make check-format lint sim all HDL=$hdl BUILD_DIR=/tmp/test/$hdl
+          done
 
       - name: Compile HDL to Bitstream
         run: |

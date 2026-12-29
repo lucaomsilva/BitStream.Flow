@@ -155,10 +155,10 @@ The automation is powered by **GitHub Actions**. It ensures every change is synt
 ### 1. Continuous Integration (`ci.yml`)
 - **Trigger:** Runs on `push` or `pull_request` to `main`/`develop`, and on tag pushes.
 - **Build Image:** Builds the `atelier` Docker environment and caches it in GHCR.
-- **Format:** Executes `make check-format` inside the container.
-- **Linting:** Executes `make lint` inside the container for static analysis.
-- **Simulation:** Executes `make sim` inside the container.
-- **Compilation:** Executes `make all` to generate the `.fs` bitstream.
+- **Format:** Executes `make check-format` for the 3 languages inside the container.
+- **Linting:** Executes `make lint` for the 3 languages inside the container for static analysis.
+- **Simulation:** Executes `make sim` for the 3 languages inside the container.
+- **Compilation:** Executes `make all` for the 3 languages, then for the language of the variable `HDL`, to generate the `.fs` bitstream.
 - **Artifact:** Uploads the generated `build/` folder as a GitHub artifact (`bitstream-<HDL>-<DATE>-<ID>-<VERSION>`).
 
 ### 2. Continuous Deployment (`cd.yml`)
