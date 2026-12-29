@@ -1,8 +1,7 @@
 # Tang Nano 9K documentation
 
 Links to the documents of the board and of the FPGA, on the download site of Sipeed.
-The documents belong to their vendors (Sipeed, Gowin and the LCD manufacturers). This
-repository has no copy of them: we found no permission to copy them.
+The documents belong to their vendors (Sipeed, Gowin and the LCD manufacturers).
 If a link does not work, look in the [folder of the board](https://dl.sipeed.com/shareURL/TANG/Nano%209K)
 or on the [site of Gowin](https://www.gowinsemi.com/en/support/database/).
 
