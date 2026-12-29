@@ -1,4 +1,3 @@
-// src/debounce.v
 module debounce (
     input  wire clk,
     input  wire btn_in,
